@@ -1,0 +1,141 @@
+Pikakirjoitin 0.17.6.53-bravura, 2026-12-01
+
+Upstream: opensheetmusicdisplay 3.0.0, npm release, 2026-11-21.
+The bundled build uses the Bravura outlines and metrics from Pikakirjoitin 52
+for the glyph IDs listed below. All other glyphs and engine code come from 3.0.0.
+The font table is labelled accordingly.
+Glyph metrics are calculated from the actual Bezier outlines (the source
+Bravura metadata and its VexFlow outline coordinates use different scales).
+The SVG score and print/PDF output need no installed or online font.
+
+Source: VexFlow 3.0.9 src/fonts/bravura_glyphs.js (2020-04-13)
+https://github.com/0xfe/vexflow/blob/3.0.9/src/fonts/bravura_glyphs.js
+Bravura: Copyright Steinberg Media Technologies GmbH, SIL OFL 1.1.
+See Bravura-LICENSE.txt. VexFlow license: VexFlow-LICENSE.txt.
+
+Common notation (clefs, noteheads, flags, rests, accidentals, time signatures,
+articulations and ornaments) uses Bravura. Legacy-only/custom glyphs without
+a matching source glyph retain the original fallback to preserve compatibility.
+Fallback IDs: vf, v11, v27, v5a, v70, v7a, v90, v97, vd4, vd5, vd6, vd7, rwl, rhl
+
+Replaced glyph IDs:
+v0 = timeSig0
+v1 = timeSig1
+v2 = timeSig2
+v3 = timeSig3
+v4 = timeSig4
+v5 = timeSig5
+v6 = timeSig6
+v7 = timeSig7
+v8 = timeSig8
+v9 = timeSig9
+va = articMarcatoAbove
+vb = noteheadBlack
+vc = restHalf
+v10 = bracketBottom
+v18 = accidentalSharp
+v1b = bracketTop
+v1d = noteheadWhole
+v1e = ornamentShortTrill
+v1f = ornamentTrill
+v20 = ornamentPrecompAppoggTrill
+v22 = noteheadDiamondBlack
+v23 = augmentationDot
+v25 = articTenutoAbove
+v26 = accidentalDoubleFlat
+v28 = articStaccatissimoAbove
+v29 = ornamentPrecompSlideTrillBach
+v2a = flag32ndDown
+v2c = ornamentPrecompTrillLowerSuffix
+v2d = noteheadDiamondHalf
+v2f = 6stringTabClef
+v30 = flag128thDown
+v31 = restDoubleWhole
+v33 = ornamentTurnSlash
+v34 = caesura
+v36 = keyboardPedalPed
+v38 = rest64th
+v39 = accidentalBuyukMucennebFlat
+v3b = noteheadCircleX
+v3c = rest16th
+v3e = noteheadXBlack
+v3f = flag16thUp
+v40 = noteheadTriangleUpBlack
+v41 = timeSigCommon
+v42 = articAccentAbove
+v43 = fermataAbove
+v44 = accidentalFlat
+v45 = ornamentMordent
+v46 = noteheadDiamondWhole
+v47 = flag32ndUp
+v49 = noteheadTriangleUpWhole
+v4a = dynamicSforzando
+v4b = caesuraCurved
+v4d = coda
+v4e = accidentalNatural
+v51 = accidentalThreeQuarterTonesSharpStein
+v52 = arrowheadBlackDown
+v53 = noteheadDoubleWhole
+v54 = flag8thUp
+v55 = rest32nd
+v58 = flag64thDown
+v59 = unpitchedPercussionClef1
+v5b = fermataBelow
+v5c = restWhole
+v5d = keyboardPedalUp
+v60 = ornamentPrecompSlideTrillDAnglebert
+v62 = dynamicMezzo
+v68 = ornamentPrecompDoubleCadenceUpperPrefixTurn
+v6c = breathMarkComma
+v6d = ornamentPrecompTrillSuffixDandrieu
+v6f = barlineTick
+v72 = ornamentTurn
+v74 = tremolo1
+v75 = stringsUpBow
+v78 = accidentalQuarterToneSharpStein
+v79 = fClef
+v7c = restQuarter
+v7d = noteheadTriangleUpBlack
+v7f = accidentalDoubleSharp
+v80 = dynamicZ
+v81 = noteheadHalf
+v83 = gClef
+v84 = accidentalParensRight
+v86 = ornamentTremblement
+v8a = breathMarkUpbow
+v8b = pluckedLeftHandPizzicato
+v8c = segno
+v8d = accidentalKucukMucennebSharp
+v8f = flag16thDown
+v92 = noteheadXWhole
+v93 = noteheadTriangleUpHalf
+v94 = stringsDownBow
+v95 = noteheadXHalf
+v9a = flag8thDown
+v9b = flag128thUp
+v9c = accidentalParensLeft
+v9e = accidentalThreeQuarterTonesFlatZimmermann
+va3 = wiggleArpeggiatoUp
+va5 = rest8th
+va9 = flag64thUp
+vaa = rest128th
+vab = accidentalQuarterToneFlatStein
+vad = cClef
+vb1 = dynamicRinforzando
+vb3 = pictChokeCymbal
+vb4 = ornamentPrecompDoubleCadenceUpperPrefix
+vb6 = timeSigCutCommon
+vb7 = accidentalBakiyeFlat
+vb9 = stringsHarmonic
+vba = dynamicForte
+vbf = dynamicPiano
+vc3 = arrowheadBlackUp
+vd0 = accidentalSori
+vd1 = accidentalKoron
+vd2 = noteheadSquareBlack
+vd3 = noteheadSquareWhite
+
+2026-10-14 time signature correction (0.17.6.51-bravura):
+renderer.js wraps VexFlowConverter.TimeSignature. Bravura numeric glyphs
+use centred origins, so numeric rows use staff lines 1 and 3 instead of
+legacy Gonville baseline lines 2 and 4. C / cut C remain unchanged.

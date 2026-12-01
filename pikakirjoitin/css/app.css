@@ -1,0 +1,1828 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #f3f3f0;
+  color: #171717;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+button {
+  font: inherit;
+}
+
+.app-shell {
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.test-header {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 12px max(18px, env(safe-area-inset-right)) 10px max(18px, env(safe-area-inset-left));
+}
+
+.test-header h1 {
+  margin: 0;
+  font-size: clamp(24px, 4vw, 34px);
+  line-height: 1.05;
+}
+
+.test-header p {
+  margin: 5px 0 0;
+  font-size: 14px;
+  font-weight: 650;
+  opacity: 0.62;
+}
+
+.score-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+  padding: 12px 12px 32px;
+  overflow-x: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  background: #dfe3e8;
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 1px 0 rgba(0, 0, 0, .06);
+  scroll-padding: 12px;
+}
+
+/*
+ * 0.14.7: A4 on nyt oikea sisäinen "paperi".
+ *
+ * vmin tekee ratkaisevan tempun:
+ * - portraitissa vmin = näytön leveys
+ * - landscapessa vmin = näytön korkeus
+ *
+ * Kun sama iPad käännetään, lyhyempi sivu pysyy käytännössä samana.
+ * Siksi A4-paperin leveys ja OSMD:n nuottikoko eivät enää veny
+ * landscape-näkymän koko leveydelle.
+ *
+ * Leveys vastaa samalla vanhan portrait-näkymän score-card-leveyttä:
+ * 100vw - 24px. Paperin sisäinen 18px marginaali säilyttää OSMD:n
+ * portrait-sisäleveyden käytännössä samana kuin ennen muutosta.
+ */
+.a4-paper {
+  width: calc(100vmin - 24px);
+  min-width: calc(100vmin - 24px);
+  aspect-ratio: 210 / 297;
+  margin: 0 auto;
+  padding: 22px 18px 18px;
+  overflow: visible;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, .11);
+  border-radius: 2px;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .14);
+}
+
+#osmd-container {
+  width: 100%;
+  min-height: 190px;
+}
+
+#osmd-container svg {
+  display: block;
+  max-width: 100%;
+}
+
+.status {
+  width: calc(100vmin - 24px);
+  max-width: calc(100% - 4px);
+  margin: 8px auto 0;
+  min-height: 1.25em;
+  font-size: 13px;
+  opacity: 0.58;
+}
+
+.status.ok {
+  opacity: 0.75;
+}
+
+.status.error {
+  opacity: 1;
+  font-weight: 700;
+}
+
+.keyboard-panel {
+  flex: 0 0 clamp(230px, 31dvh, 360px);
+  min-height: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px;
+  grid-template-rows: 44px minmax(0, 1fr) auto;
+  overflow: hidden;
+  margin-top: 0;
+  touch-action: none;
+  overscroll-behavior: none;
+  border: 0;
+  border-top: 1px solid #c8ced6;
+  border-radius: 0;
+  background: #20242a;
+  box-shadow: 0 -5px 18px rgba(16, 24, 32, .14);
+}
+
+.keyboard-scroll-rail {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  height: 44px;
+  padding: 7px 12px;
+  background: #eef1f5;
+  touch-action: none;
+  cursor: ew-resize;
+  outline-offset: -3px;
+}
+
+.keyboard-scroll-track {
+  position: relative;
+  width: 100%;
+  height: 30px;
+  overflow: hidden;
+  border: 1px solid #9ba6b4;
+  border-radius: 9px;
+  background: #d7dde5;
+  box-shadow: inset 0 1px 3px rgba(28, 39, 53, .15);
+}
+
+.keyboard-scroll-thumb {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: #2365aa;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.keyboard-viewport {
+  grid-column: 1;
+  grid-row: 2;
+  min-height: 0;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+  background: #20242a;
+  border-top: 5px solid #20242a;
+  border-bottom: 5px solid #20242a;
+  touch-action: none;
+  scrollbar-width: none;
+}
+
+.keyboard-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.piano {
+  position: relative;
+  width: 250vw;
+  height: 100%;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.white-keys {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+
+.key {
+  position: relative;
+  border: 0;
+  touch-action: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.white {
+  flex: 0 0 calc(100% / 35);
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0 14px;
+  border-right: 1px solid #aeb4bc;
+  background: linear-gradient(#fff 82%, #e7e7e7);
+  color: #303844;
+  font: 650 clamp(12px, 2vw, 17px) system-ui, sans-serif;
+}
+
+.white:last-child {
+  border-right: 0;
+}
+
+.black {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  height: 50%;
+  border-radius: 0 0 7px 7px;
+  background: linear-gradient(90deg, #101216, #30343a 45%, #090a0c);
+  box-shadow: 0 5px 7px rgba(0, 0, 0, .5);
+}
+
+.key.active {
+  background: #62a7ff;
+}
+
+.black.active {
+  background: #2869b8;
+}
+
+@media (max-height: 620px) {
+  .keyboard-panel {
+    flex-basis: 220px;
+  }
+}
+
+
+.gesture-guide {
+  grid-column: 1;
+  grid-row: 3;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1px;
+  background: rgba(255, 255, 255, .16);
+  border-top: 1px solid rgba(255, 255, 255, .16);
+}
+
+.gesture-guide span {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 8px;
+  background: #20242a;
+  color: #f4f7fa;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.gesture-guide strong {
+  font-weight: 800;
+}
+
+
+/* 0.17.2: Pikakirjoitin 2:n Undo/Redo-sijainti laajennettuna kuuteen pikatoimintoon. */
+.keyboard-tools {
+  grid-column: 2;
+  grid-row: 2 / 4;
+  min-height: 0;
+  width: 56px;
+  display: grid;
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  padding: 5px 6px;
+  border-left: 1px solid #434a53;
+  background: #20242a;
+  touch-action: manipulation;
+}
+
+.keyboard-tool-button {
+  width: 44px;
+  min-width: 44px;
+  min-height: 0;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #5e6874;
+  border-radius: 9px;
+  background: #2c3239;
+  color: #f4f7fa;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.keyboard-tool-button svg {
+  width: min(25px, 72%);
+  height: min(25px, 72%);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.keyboard-tool-button:active:not(:disabled) {
+  transform: translateY(1px);
+  background: #3a424c;
+}
+
+.keyboard-tool-button:disabled {
+  opacity: .28;
+}
+
+.keyboard-tool-pdf span {
+  font-size: clamp(8px, 1.25vw, 11px);
+  font-weight: 900;
+  letter-spacing: -.03em;
+  pointer-events: none;
+}
+
+@media (max-height: 620px) {
+  .keyboard-tools {
+    gap: 3px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .keyboard-tool-button {
+    border-radius: 7px;
+  }
+
+  .keyboard-tool-button svg {
+    width: min(21px, 70%);
+    height: min(21px, 70%);
+  }
+}
+
+.key.gesture-down,
+.key.gesture-up,
+.key.gesture-right,
+.key.gesture-left,
+.key.gesture-whole {
+  filter: brightness(.92);
+}
+
+@media (max-width: 720px) {
+  .gesture-guide {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+
+/* Pikakirjoitin 2:n peukalopalkista yhden napin BASE-versio. */
+.thumb-rail {
+  position: fixed;
+  z-index: 70;
+  left: max(0px, env(safe-area-inset-left));
+  width: 58px;
+  display: grid;
+  gap: 7px;
+  padding: 7px 5px 7px 6px;
+  border: 1px solid #677281;
+  border-left: 0;
+  border-radius: 0 13px 13px 0;
+  background: rgba(32, 36, 42, .95);
+  box-shadow: 5px 7px 18px rgba(16, 24, 32, .27);
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: top;
+}
+
+.thumb-rail.is-dragging {
+  cursor: ns-resize;
+}
+
+.thumb-modifier {
+  width: 46px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  padding: 2px;
+  border: 1px solid #778493;
+  border-radius: 9px;
+  background: #f6f8fb;
+  color: #1b2735;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, .27);
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.thumb-modifier img {
+  display: block;
+  width: 29px;
+  height: 38px;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.thumb-modifier.active,
+.thumb-modifier[aria-pressed="true"] {
+  border-color: #2365aa;
+  background: #2365aa;
+  color: #fff;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, .2),
+    0 0 0 2px rgba(35, 101, 170, .28);
+}
+
+.thumb-modifier.active img,
+.thumb-modifier[aria-pressed="true"] img {
+  filter: brightness(0) invert(1);
+}
+
+
+
+
+/* 0.10.1: yhden pisteen nappi on aina näkyvissä.
+   Kahden pisteen nappi avautuu oikealle vain pistepainalluksen aikana. */
+.thumb-dot-wrap {
+  position: relative;
+  width: 46px;
+  height: 50px;
+}
+
+.thumb-dot-button {
+  position: relative;
+  z-index: 2;
+}
+
+.thumb-dot-button img {
+  width: 34px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.thumb-slur-icon {
+  width: 33px !important;
+  height: 22px !important;
+  object-fit: contain;
+}
+
+.thumb-tie-icon {
+  width: 36px !important;
+  height: 36px !important;
+  object-fit: contain;
+}
+
+.thumb-dot-flyout {
+  position: absolute;
+  z-index: 1;
+  left: 53px;
+  top: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(-8px) scale(.96);
+  transition:
+    opacity 90ms ease,
+    transform 90ms ease,
+    visibility 0s linear 90ms;
+}
+
+
+.thumb-tie-flyout {
+  left: 106px;
+}
+
+.thumb-dot-wrap.tie-armed .thumb-dot-button:not(.thumb-dot-flyout) {
+  border-color: #2365aa;
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, .27),
+    0 0 0 2px rgba(35, 101, 170, .28);
+}
+
+.thumb-dot-wrap.flyout-open .thumb-dot-flyout {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(0) scale(1);
+  transition:
+    opacity 90ms ease,
+    transform 90ms ease,
+    visibility 0s linear 0s;
+}
+
+/* Pieni visuaalinen silta tekee liu'usta luonnollisen, vaikka napit eivät kosketa. */
+.thumb-dot-wrap.flyout-open::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 42px;
+  top: 8px;
+  width: 117px;
+  height: 34px;
+  border-radius: 8px;
+  background: rgba(32, 36, 42, .95);
+  pointer-events: none;
+}
+
+.thumb-dot-wrap.dot2-selected .thumb-dot-button.thumb-dot-flyout {
+  border-color: #2365aa;
+  background: #2365aa;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, .2),
+    0 0 0 2px rgba(35, 101, 170, .28);
+}
+
+.thumb-dot-wrap.dot2-selected .thumb-dot-button.thumb-dot-flyout img {
+  filter: brightness(0) invert(1);
+}
+
+.thumb-dot-wrap.tie-selected .thumb-tie-flyout {
+  border-color: #2365aa;
+  background: #2365aa;
+  color: #fff;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, .2),
+    0 0 0 2px rgba(35, 101, 170, .28);
+}
+
+.thumb-dot-wrap.tie-selected .thumb-tie-flyout img {
+  filter: brightness(0) invert(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb-dot-flyout {
+    transition: none;
+  }
+}
+
+
+/* Pikakirjoitin 1.x:n loppuun kehitetty aloitusikkuna */
+.project-modal{position:fixed;inset:0;z-index:900;display:grid;place-items:center;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));background:#17202bd9;overflow:auto}
+.project-modal[hidden]{display:none}
+.project-card{width:min(660px,100%);max-height:100%;overflow:auto;padding:clamp(20px,4vw,32px);border-radius:18px;background:#fff;box-shadow:0 24px 70px #0006;text-align:left}
+.project-edit-close{position:absolute;z-index:4;top:8px;left:8px;width:36px;height:36px;display:grid;place-items:center;padding:0;border:1px solid #b8c2cc;border-radius:9px;background:#fff;color:#364352;font-size:25px;line-height:1;cursor:pointer;touch-action:manipulation}
+.project-edit-close[hidden]{display:none!important}
+.project-edit-close:active{transform:translateY(1px)}
+.project-start-actions{display:flex;gap:8px;margin:0 0 14px}
+.project-start-action{flex:1;min-height:38px;padding:7px 12px;border:1px solid #aebbc9;border-radius:9px;background:#fff;color:#263342;font-size:12px;font-weight:850;letter-spacing:.03em;touch-action:manipulation;cursor:pointer}
+.project-start-action[aria-pressed="true"]{border-color:#2365aa;background:#dcecff;color:#174d83;box-shadow:inset 0 0 0 1px #2365aa2e}
+.project-start-action:focus-visible{outline:3px solid #62a7ff;outline-offset:2px}
+.project-start-action:disabled{opacity:.42;cursor:default}
+.project-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:grid}.field.wide{grid-column:1/-1}
+.field-caption{margin:0 0 5px 2px;color:#4e5c6c;font-size:12px;font-weight:800;letter-spacing:.02em}
+.field input,.field select{width:100%;min-height:46px;padding:9px 11px;border:1px solid #9ba6b4;border-radius:9px;background:#fff;color:#18202a;font-size:16px}
+.key-picker{position:relative;display:grid;min-width:0}
+.key-trigger{width:100%;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;border:1px solid #9ba6b4;border-radius:9px;background:#fff;color:#18202a;text-align:left;touch-action:manipulation;cursor:pointer}
+.key-trigger-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:650}
+.key-trigger-icon{position:relative;width:24px;height:24px;flex:0 0 24px;border:1.5px solid #60758c;border-radius:50%;opacity:.9}
+.key-trigger-icon::before,.key-trigger-icon::after{content:'';position:absolute;inset:4px;border:1px solid #60758c;border-radius:50%}
+.key-trigger-icon::after{inset:9px;background:#60758c;border:0}
+.key-trigger:focus-visible{outline:3px solid #62a7ff;outline-offset:2px}
+.key-wheel-popover{position:fixed;z-index:980;inset:0;display:grid;place-items:center;padding:14px;background:#17202b8f;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.key-wheel-popover[hidden]{display:none}
+.key-wheel-card{position:relative;width:min(370px,calc(100vw - 28px));aspect-ratio:1;border:1px solid #aebac8;border-radius:50%;background:radial-gradient(circle at center,#fff 0 33%,#edf3fa 33.5% 55%,#fff 55.5% 100%);box-shadow:0 24px 60px #0007;overflow:hidden;touch-action:manipulation}
+.key-wheel-card::before,.key-wheel-card::after{content:'';position:absolute;left:50%;top:50%;border:1px solid #c8d3df;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.key-wheel-card::before{width:55%;height:55%}.key-wheel-card::after{width:78%;height:78%}
+.key-wheel-close{position:absolute;z-index:7;top:50%;left:50%;width:30px;height:30px;display:grid;place-items:center;padding:0;border:1px solid #c4cfdb;border-radius:50%;background:#fff;color:#4e5c6c;font-size:19px;line-height:1;transform:translate(-50%,-50%);box-shadow:0 2px 6px #1c27351c;cursor:pointer}
+.key-wheel-slot{position:absolute;z-index:3;display:grid;place-items:center;width:50px;height:50px;padding:0;border:0;background:transparent;color:#263342;box-shadow:none;font-weight:850;line-height:1;white-space:nowrap;transform:translate(-50%,-50%);touch-action:manipulation;cursor:pointer;isolation:isolate}
+.key-wheel-slot::before{content:'';position:absolute;inset:7px;border:1px solid #aebbc9;border-radius:50%;background:#fff;box-shadow:0 2px 5px #1c27351f;z-index:-1}
+.key-wheel-slot.major{font-size:12px;letter-spacing:-.01em}.key-wheel-slot.minor{width:46px;height:46px;color:#60458e;font-size:12px;letter-spacing:-.01em}
+.key-wheel-slot.minor::before{inset:6px;border-color:#c5b8e7;background:#fbf9ff}
+.key-wheel-slot[aria-pressed="true"]{color:#174d83}.key-wheel-slot[aria-pressed="true"]::before{border-color:#2365aa;background:#dcecff;box-shadow:inset 0 0 0 1px #2365aa55,0 2px 6px #1c27352b}
+.key-wheel-slot.minor[aria-pressed="true"]{color:#5633ad}.key-wheel-slot.minor[aria-pressed="true"]::before{border-color:#7654ce;background:#eee7ff;box-shadow:inset 0 0 0 1px #7654ce55,0 2px 6px #1c27352b}
+.key-wheel-slot:focus-visible,.key-wheel-close:focus-visible{outline:3px solid #62a7ff;outline-offset:2px}
+.meter-picker{position:relative;display:grid;min-width:0}
+.meter-trigger{width:100%;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;border:1px solid #9ba6b4;border-radius:9px;background:#fff;color:#18202a;text-align:left;touch-action:manipulation;cursor:pointer}
+.meter-trigger-value{font-size:16px;font-weight:650;line-height:1}.meter-trigger-icon{position:relative;width:24px;height:24px;flex:0 0 24px;border:1.5px solid #60758c;border-radius:50%;opacity:.9}
+.meter-trigger-icon::before{content:'';position:absolute;left:6px;right:6px;top:7px;height:1.5px;background:#60758c;box-shadow:0 7px 0 #60758c}.meter-trigger:focus-visible{outline:3px solid #62a7ff;outline-offset:2px}
+.meter-wheel-popover{position:fixed;z-index:981;inset:0;display:grid;place-items:center;padding:14px;background:#17202b8f;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.meter-wheel-popover[hidden]{display:none}
+.meter-wheel-card{position:relative;width:min(330px,calc(100vw - 28px));aspect-ratio:1;border:1px solid #aebac8;border-radius:50%;background:radial-gradient(circle at center,#fff 0 28%,#edf3fa 28.5% 67%,#fff 67.5% 100%);box-shadow:0 24px 60px #0007;overflow:hidden;touch-action:manipulation}
+.meter-wheel-card::before{content:'';position:absolute;left:50%;top:50%;width:68%;height:68%;border:1px solid #c8d3df;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.meter-wheel-close{position:absolute;z-index:7;top:50%;left:50%;width:34px;height:34px;display:grid;place-items:center;padding:0;border:1px solid #c4cfdb;border-radius:50%;background:#fff;color:#4e5c6c;font-size:20px;line-height:1;transform:translate(-50%,-50%);box-shadow:0 2px 6px #1c27351c;cursor:pointer}
+.meter-wheel-slot{position:absolute;z-index:3;width:58px;height:58px;display:grid;place-items:center;padding:0;border:1px solid #aebbc9;border-radius:50%;background:#fff;color:#263342;box-shadow:0 2px 5px #1c27351f;font-size:12px;font-weight:850;line-height:1;transform:translate(-50%,-50%);touch-action:manipulation;cursor:pointer}
+.meter-symbol-image{display:block;width:24px;height:30px;object-fit:contain;pointer-events:none}.meter-symbol-image.cut{height:34px}.meter-symbol-image.numeric{width:22px;height:30px}.meter-trigger-value .meter-symbol-image.numeric{width:20px;height:26px}.meter-trigger-value .meter-symbol-image{width:22px;height:26px}.meter-trigger-value .meter-symbol-image.cut{height:29px}
+.meter-wheel-slot[aria-pressed="true"]{border-color:#2365aa;background:#dcecff;color:#174d83;box-shadow:inset 0 0 0 1px #2365aa55,0 2px 6px #1c27352b}.meter-wheel-slot:focus-visible,.meter-wheel-close:focus-visible{outline:3px solid #62a7ff;outline-offset:2px}
+.pickup-control{grid-column:1/-1;min-height:48px;display:flex;align-items:center;gap:10px;min-width:0}.pickup-label{flex:0 0 70px;color:#4e5c6c;font-size:13px;font-weight:800;white-space:nowrap}.pickup-choices{min-width:0;display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
+.pickup-choice{min-width:42px;height:42px;display:grid;place-items:center;padding:0 7px;border:1px solid #b9c4d1;border-radius:10px;background:#fff;color:#263342;font:750 20px/1 Georgia,"Times New Roman",serif;touch-action:manipulation;cursor:pointer}.pickup-choice img{display:block;width:15px;height:26px;pointer-events:none}.pickup-choice[aria-pressed="true"]{border-color:#2365aa;background:#dcecff;color:#174d83;box-shadow:inset 0 0 0 1px #2365aa2e}.pickup-choice:focus-visible{outline:3px solid #62a7ff;outline-offset:2px}
+.notation-settings{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}.notation-setting{display:flex;align-items:center;gap:8px;min-width:0}.notation-setting-label{flex:0 0 auto;color:#4e5c6c;font-size:13px;font-weight:800;white-space:nowrap}.tuning-setting .notation-setting-label{flex:0 0 70px}.notation-choice-group{display:flex;align-items:center;gap:5px;min-width:0}
+.notation-choice{min-width:42px;height:40px;padding:0 9px;border:1px solid #b9c4d1;border-radius:10px;background:#fff;color:#263342;font-size:14px;font-weight:800;line-height:1;touch-action:manipulation;cursor:pointer}.notation-choice[aria-pressed="true"]{border-color:#2365aa;background:#dcecff;color:#174d83;box-shadow:inset 0 0 0 1px #2365aa2e}.notation-choice.icon-choice{min-width:48px;width:48px;padding:0;display:inline-flex;align-items:center;justify-content:center}.notation-choice.icon-choice img{display:block;width:22px;height:34px;pointer-events:none;filter:none}.notation-choice.icon-choice[aria-pressed="true"] img{filter:brightness(0) saturate(100%) invert(25%) sepia(39%) saturate(1864%) hue-rotate(185deg) brightness(92%) contrast(90%)}.notation-choice:focus-visible{outline:3px solid #62a7ff;outline-offset:2px}
+.start-button{width:100%;min-height:50px;margin-top:20px;border:0;border-radius:10px;background:#2365aa;color:#fff;font-size:17px;font-weight:800;cursor:pointer}.start-button:disabled{opacity:.62;cursor:wait}.start-status{min-height:20px;margin-top:8px;text-align:center;color:#5a6675;font-size:12px;font-weight:650}
+@media (max-width:520px){.project-grid{grid-template-columns:1fr}.field.wide{grid-column:auto}.project-card{padding:20px}.pickup-control{grid-column:auto;gap:8px}.pickup-choices{gap:5px}.pickup-choice{min-width:38px;height:40px;padding:0 5px}.notation-settings{grid-column:auto;grid-template-columns:1fr}.notation-setting{justify-content:space-between}.tuning-setting{justify-content:flex-start}}
+
+
+/* 0.11.2: koskettimisto pysyy näkymän alareunassa.
+   Nuottialue on ainoa pystysuunnassa vierivä pääalue. */
+@media (max-width: 720px) {
+  .score-card {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  /*
+   * Vanha mobiili-portrait oli 100vw - 16px ja siinä 12px sisämarginaalit.
+   * Sama geometria säilytetään nyt A4-paperissa, mutta vmin lukitsee sen
+   * myös landscapeen.
+   */
+  .a4-paper {
+    width: calc(100vmin - 16px);
+    min-width: calc(100vmin - 16px);
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .status {
+    width: calc(100vmin - 16px);
+  }
+}
+
+
+/* 0.13: Pikakirjoitin 2:sta tuotu nuottien/taukojen valinta.
+   Nuotista väritetään vain nuotin pää, tauosta itse taukosymboli. */
+#osmd-container .pk-selected-notehead,
+#osmd-container .pk-selected-notehead * {
+  fill: var(--pk-selection-color, #2365aa) !important;
+}
+
+#osmd-container .pk-selected-rest,
+#osmd-container .pk-selected-rest * {
+  fill: var(--pk-selection-color, #2365aa) !important;
+  stroke: var(--pk-selection-color, #2365aa) !important;
+}
+
+.pk-selection-cursor {
+  position: fixed;
+  width: 12px;
+  height: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 84;
+}
+
+.pk-selection-cursor.is-visible { opacity: 1; }
+
+.pk-selection-cursor-triangle {
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 6px solid var(--pk-selection-color, #2365aa);
+  flex: 0 0 auto;
+}
+
+.pk-selection-cursor-line {
+  width: 2px;
+  height: 14px;
+  margin-top: 1px;
+  border-radius: 1px;
+  background: var(--pk-selection-color, #2365aa);
+  flex: 0 0 auto;
+}
+
+/* Kelluva editori pysyy heti valitun tapahtuman/valinnan vieressä. */
+.pk-selection-editor {
+  position: fixed;
+  z-index: 85;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid #7c8794;
+  border-radius: 12px;
+  background: rgba(32, 36, 42, .96);
+  box-shadow: 0 5px 16px rgba(17, 24, 32, .25);
+  touch-action: manipulation;
+}
+
+.pk-selection-editor[hidden] { display: none; }
+
+.pk-selection-editor button {
+  width: 44px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #6d7784;
+  border-radius: 9px;
+  background: #f7f9fb;
+  color: #1e2935;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.pk-selection-editor button[hidden] { display: none; }
+.pk-selection-editor button:active { transform: translateY(1px); }
+.pk-selection-editor button:disabled { opacity: .34; cursor: default; }
+
+.pk-selection-editor .pk-enharmonic-icon {
+  display: block;
+  width: 28px;
+  height: 26px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.pk-selection-editor .pk-beam-icon {
+  display: block;
+  width: 31px;
+  height: 24px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.pk-selection-editor [data-action="beam"].active {
+  border-color: #2365aa;
+  background: #2365aa;
+  color: #fff;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, .16),
+    0 0 0 2px rgba(35, 101, 170, .24);
+}
+
+.pk-selection-editor [data-action="beam"].active img {
+  filter: brightness(0) invert(1);
+}
+
+.pk-selection-editor .pk-rest-icon {
+  display: block;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.pk-selection-editor svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pk-selection-editor .is-delete { color: #8e2f2f; }
+
+/* Kun vaakavalinta on jo yksiselitteinen, Safari ei saa kaapata elettä scrolliksi. */
+.score-card.pk-selection-gesture-locked {
+  touch-action: none;
+}
+
+
+.pk-selection-editor .pk-slur-icon {
+  display:block;
+  width:30px;
+  height:20px;
+  object-fit:contain;
+  pointer-events:none;
+}
+
+
+/* 0.14.5: yhden nuotin kohdalla olevien useiden slurien poistoflyout. */
+.pk-slur-control {
+  position: relative;
+}
+
+.pk-slur-flyout {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  min-width: 126px;
+  display: grid;
+  gap: 5px;
+  padding: 6px;
+  border: 1px solid #697582;
+  border-radius: 10px;
+  background: rgba(32, 36, 42, .98);
+  box-shadow: 0 6px 18px rgba(17, 24, 32, .3);
+}
+
+.pk-slur-flyout[hidden] {
+  display: none;
+}
+
+.pk-selection-editor .pk-slur-choice {
+  width: auto;
+  min-width: 112px;
+  height: 36px;
+  display: flex;
+  grid-template: none;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.pk-selection-editor .pk-slur-choice img {
+  width: 26px;
+  height: 16px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.pk-selection-editor [data-action="slur"].active {
+  border-color: #2365aa;
+  background: #2365aa;
+  color: #fff;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, .16),
+    0 0 0 2px rgba(35, 101, 170, .24);
+}
+
+.pk-selection-editor [data-action="slur"].active img {
+  filter: brightness(0) invert(1);
+}
+
+
+/* ==========================================================
+ * BASE 0.14.9
+ * Turvallinen A4 landscape -korjaus 0.14.7:n päälle.
+ *
+ * TÄRKEÄÄ:
+ * .score-card-rakennetta, vieritystä tai touch-actionia ei muuteta.
+ * ========================================================== */
+
+/*
+ * OSMD on sisältö A4-paperin sisällä, ei toinen paperi.
+ * Tämä poistaa vain sen mahdolliset omat HTML/SVG-taustat,
+ * reunat, outlinet ja varjot.
+ */
+#osmd-container,
+#osmd-container > div,
+#osmd-container svg {
+  background: transparent !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+/*
+ * Portrait pysyy täsmälleen 0.14.7:n mitoituksessa.
+ *
+ * Landscape-tilassa ainoa muutos on paperin leveys:
+ * se käyttää score-cardin koko käytettävissä olevan leveyden.
+ * Score-cardissa on edelleen samat 12 px sivupaddingit kuin 0.14.7:ssa.
+ *
+ * A4:n aspect-ratio 210/297 jää 0.14.7:n .a4-paper-säännöstä voimaan,
+ * joten paperi kasvaa leveämmäksi ja samalla korkeammaksi.
+ * Pystyscrollaus hoituu edelleen 0.14.7:n score-cardilla.
+ */
+@media (orientation: landscape) {
+  .a4-paper {
+    width: 100%;
+    min-width: 100%;
+  }
+
+  .status {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+
+/* ==========================================================
+ * BASE 0.15.1
+ * iPad / landscape -valinnan korjaus.
+ *
+ * Pikakirjoitin 2:n toimivassa portrait-nuottikoko-lukitussa
+ * versiossa OSMD-nuottikuva ei itse vastaanota pointer-eventtejä.
+ * Valinta tapahtuu score-cardin päällä ja osumat lasketaan
+ * nuottien DOM-geometriasta.
+ *
+ * Tämä estää zoomatun OSMD/SVG-kerroksen kaappaamasta kosketusta
+ * landscape-tilassa.
+ * ========================================================== */
+#osmd-container,
+#osmd-container * {
+  pointer-events: none !important;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+
+/* ==========================================================
+ * BASE 0.16.0 · Rivien muokkaus
+ * ========================================================== */
+
+.a4-paper {
+  position: relative;
+}
+
+.thumb-layout-toggle {
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+
+.thumb-layout-symbol {
+  display: block;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  transform: translateY(-1px);
+  pointer-events: none;
+}
+
+.system-layout-overlay {
+  position: absolute;
+  z-index: 48;
+  inset: 0;
+  pointer-events: none;
+}
+
+.system-layout-overlay[hidden] {
+  display: none;
+}
+
+.system-break-marker {
+  position: absolute;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(106, 119, 133, .32);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .76);
+  color: rgba(57, 71, 87, .44);
+  box-shadow: 0 2px 6px rgba(24, 34, 45, .09);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.system-break-marker.active,
+.system-break-marker[aria-pressed="true"] {
+  border-color: #2365aa;
+  background: #2365aa;
+  color: #fff;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, .16),
+    0 0 0 2px rgba(35, 101, 170, .22);
+}
+
+.system-break-marker:focus-visible,
+.last-system-stretch-handle:focus-visible {
+  outline: 3px solid #62a7ff;
+  outline-offset: 2px;
+}
+
+.last-system-stretch-handle {
+  position: absolute;
+  z-index: 3;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #2365aa;
+  border-radius: 50%;
+  background: #fff;
+  color: #2365aa;
+  box-shadow: 0 3px 8px rgba(24, 34, 45, .18);
+  font-size: 19px;
+  font-weight: 850;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: ew-resize;
+}
+
+.last-system-stretch-handle.dragging,
+.last-system-stretch-handle.preview {
+  background: #2365aa;
+  color: #fff;
+  box-shadow:
+    0 0 0 3px rgba(35, 101, 170, .2),
+    0 4px 10px rgba(24, 34, 45, .24);
+}
+
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+/*
+ * 0.17.6.20 · Tulostus käyttää ruudulla valmiiksi renderöidyn nuottisivun
+ * print-only-kopiota. Näin OSMD:n zoom, rivien leveydet ja marginaalisuhteet
+ * pysyvät samoina kuin PDF-tallennuksessa. Snapshot on normaalisti kokonaan
+ * poissa näkyvistä.
+ */
+.pk-print-snapshot {
+  display: none;
+}
+
+@media print {
+  /*
+   * 0.17.6.30 · Tulostuksen sivulaatikko
+   *
+   * @page määrää varsinaisen A4:n ilman selaimen lisäämää CSS-marginaalia.
+   * Itse dokumentin korkeus jätetään 0,2 mm A4-rajan sisään. Tämä ei lisää
+   * näkyvää marginaalia nuottiin, koska snapshotin sisältö on prosentteina,
+   * mutta estää iPad/WebKitin mm→px-pyöristyksen synnyttämän tyhjän kakkossivun.
+   */
+  html {
+    width: 210mm !important;
+    height: 296.8mm !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: 296.8mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: #fff !important;
+  }
+
+  body {
+    position: relative !important;
+    width: 210mm !important;
+    height: 296.8mm !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: 296.8mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: #fff !important;
+  }
+
+  /*
+   * display:none on ratkaiseva myös tyhjän lisäsivun kannalta:
+   * visibility:hidden jättäisi muun appin viemään tulostuslayoutissa tilaa.
+   */
+  body > * {
+    display: none !important;
+  }
+
+  body > .pk-print-snapshot {
+    display: block !important;
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 210mm !important;
+    height: 296.8mm !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: 210mm !important;
+    max-height: 296.8mm !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: #fff !important;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    page-break-before: avoid !important;
+    page-break-after: avoid !important;
+    page-break-inside: avoid !important;
+    break-before: avoid-page !important;
+    break-after: avoid-page !important;
+    break-inside: avoid-page !important;
+  }
+
+  .pk-print-snapshot svg {
+    display: block !important;
+    max-width: none !important;
+    background: transparent !important;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .pk-print-snapshot .pk-selected-notehead,
+  .pk-print-snapshot .pk-selected-notehead *,
+  .pk-print-snapshot .pk-selected-rest,
+  .pk-print-snapshot .pk-selected-rest * {
+    fill: #000 !important;
+    stroke: #000 !important;
+  }
+}
+
+/* BASE 0.17.4: FI / EN + Recent 50. */
+.test-header { position: relative; }
+.project-card { position: relative; }
+.language-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid #b8c3cf;
+  border-radius: 9px;
+  background: rgba(255,255,255,.92);
+  box-shadow: 0 1px 4px rgba(28,39,53,.08);
+}
+.language-switch button {
+  min-width: 34px;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #526171;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: .04em;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.language-switch button[aria-pressed="true"] {
+  background: #2365aa;
+  color: #fff;
+}
+.language-switch button:focus-visible {
+  outline: 3px solid #62a7ff66;
+  outline-offset: 2px;
+}
+.project-language-switch {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  right: 10px;
+}
+.app-language-switch {
+  position: absolute;
+  top: 10px;
+  right: max(18px, env(safe-area-inset-right));
+}
+.test-header h1,
+.test-header p { padding-right: 92px; }
+
+@media (max-width: 520px) {
+  .project-language-switch { top: 8px; right: 8px; }
+}
+
+
+/* BASE 0.17.4: aloitusikkunan 50 viimeisintä projektia. */
+.recent-projects {
+  position: relative;
+  margin-top: 10px;
+}
+.recent-projects-trigger {
+  width: 100%;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid #aebbc9;
+  border-radius: 10px;
+  background: #fff;
+  color: #263342;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.recent-projects-trigger[aria-expanded="true"] {
+  border-color: #2365aa;
+  background: #f3f8ff;
+  color: #174d83;
+}
+.recent-projects-caret {
+  font-size: 13px;
+  transition: transform .14s ease;
+}
+.recent-projects-trigger[aria-expanded="true"] .recent-projects-caret {
+  transform: rotate(180deg);
+}
+.recent-projects-panel {
+  margin-top: 7px;
+  overflow: hidden;
+  border: 1px solid #b9c4d1;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(28,39,53,.12);
+}
+.recent-projects-panel[hidden] { display: none; }
+.recent-projects-heading {
+  padding: 9px 12px 7px;
+  border-bottom: 1px solid #e1e6ec;
+  color: #526171;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.recent-projects-list {
+  max-height: min(300px, 38vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.recent-project-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px;
+  border-bottom: 1px solid #edf0f4;
+}
+.recent-project-open,
+.recent-project-delete {
+  border: 0;
+  background: #fff;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.recent-project-open {
+  min-width: 0;
+  padding: 9px 10px 8px 12px;
+  text-align: left;
+}
+.recent-project-open:hover,
+.recent-project-open:focus-visible,
+.recent-project-delete:hover,
+.recent-project-delete:focus-visible {
+  background: #f3f8ff;
+}
+.recent-project-title {
+  display: block;
+  overflow: hidden;
+  color: #18202a;
+  font-size: 14px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recent-project-meta {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  color: #6a7684;
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recent-project-delete {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-left: 1px solid #edf0f4;
+  color: #7c8793;
+  font-size: 20px;
+  line-height: 1;
+}
+.recent-project-empty {
+  padding: 18px 12px;
+  color: #7b8794;
+  font-size: 12px;
+  font-weight: 650;
+  text-align: center;
+}
+.recent-open-file {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 0;
+  border-top: 1px solid #dfe5eb;
+  background: #f7f9fb;
+  color: #174d83;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.recent-open-file:hover,
+.recent-open-file:focus-visible { background: #eaf3ff; }
+
+
+/* BASE 0.17.5 · Kelluvan valintapalkin artikulaatiot */
+.pk-selection-editor .pk-articulation-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 5px;
+  margin-left: -1px;
+  border-left: 1px solid rgba(255,255,255,.22);
+}
+
+.pk-selection-editor .pk-articulation-group button {
+  width: 40px;
+}
+
+.pk-selection-editor .pk-articulation-symbol {
+  display: block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.pk-selection-editor .pk-staccato-symbol {
+  font-size: 30px;
+  transform: translateY(-2px);
+}
+
+.pk-selection-editor .pk-marcato-symbol {
+  font-size: 27px;
+  transform: scaleX(1.15) translateY(2px);
+}
+
+.pk-selection-editor .pk-tenuto-symbol {
+  font-size: 28px;
+  font-weight: 500;
+  transform: translateY(-2px);
+}
+
+.pk-selection-editor button[data-articulation].active {
+  border-color: #2365aa;
+  background: #2365aa;
+  color: #fff;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, .16),
+    0 0 0 2px rgba(35, 101, 170, .24);
+}
+
+
+/* BASE 0.17.6: refresh yläpalkkiin ja Asettelu oikean pikapalkin alimmaiseksi. */
+.header-start-over,
+.header-project-details {
+  position: absolute;
+  z-index: 3;
+  top: 8px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #aeb9c5;
+  border-radius: 10px;
+  background: rgba(255,255,255,.92);
+  color: #334150;
+  box-shadow: 0 1px 4px rgba(28,39,53,.08);
+  touch-action: manipulation;
+}
+.header-start-over { left: max(10px, env(safe-area-inset-left)); }
+.header-project-details { left: calc(max(10px, env(safe-area-inset-left)) + 48px); }
+
+.header-start-over svg,
+.header-project-details svg {
+  width: 25px;
+  height: 25px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.header-start-over:active,
+.header-project-details:active { transform: translateY(1px); }
+.test-header h1,
+.test-header p { padding-left: 98px; }
+
+.layout-settings-panel {
+  position: fixed;
+  z-index: 92;
+  right: 68px;
+  bottom: calc(clamp(230px, 31dvh, 360px) + env(safe-area-inset-bottom) + 10px);
+  width: min(340px, calc(100vw - 84px));
+  padding: 10px;
+  border: 1px solid #8e99a5;
+  border-radius: 13px;
+  background: rgba(247,249,251,.98);
+  color: #202832;
+  box-shadow: 0 8px 28px rgba(16,24,32,.24);
+  touch-action: manipulation;
+}
+.layout-settings-panel[hidden] { display: none; }
+.layout-settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.layout-settings-head strong {
+  font-size: 12px;
+  letter-spacing: .06em;
+}
+.layout-settings-close {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #53606d;
+  font-size: 24px;
+  line-height: 1;
+}
+.layout-setting-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  border-top: 1px solid #dde2e8;
+  font-size: 12px;
+  font-weight: 720;
+}
+.layout-setting-row input[type="range"] {
+  width: 100%;
+  min-width: 0;
+  accent-color: #2365aa;
+}
+.layout-setting-row output {
+  text-align: right;
+  color: #586675;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+.layout-reset-button {
+  width: 100%;
+  min-height: 38px;
+  margin-top: 7px;
+  border: 1px solid #aeb9c5;
+  border-radius: 9px;
+  background: #fff;
+  color: #334150;
+  font-weight: 800;
+}
+
+@media (max-width: 520px) {
+  .layout-settings-panel {
+    right: 62px;
+    width: min(315px, calc(100vw - 74px));
+    padding: 8px;
+  }
+  .layout-setting-row {
+    grid-template-columns: 96px minmax(0, 1fr) 42px;
+    gap: 6px;
+    min-height: 38px;
+    font-size: 11px;
+  }
+}
+
+@media (max-height: 620px) {
+  .layout-settings-panel {
+    bottom: calc(220px + env(safe-area-inset-bottom) + 6px);
+  }
+  .layout-setting-row { min-height: 34px; }
+}
+
+@media print {
+  .layout-settings-panel,
+  .header-start-over,
+  .header-project-details { display: none !important; }
+}
+
+
+/* ==========================================================
+ * 0.17.6.11 · Tahtiviivojen muokkaus peukalopakista
+ * ========================================================== */
+.thumb-barline-toggle {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.thumb-barline-symbol {
+  display: block;
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1;
+  transform: translateY(-1px);
+  pointer-events: none;
+}
+
+.barline-editor-overlay {
+  position: absolute;
+  z-index: 52;
+  inset: 0;
+  pointer-events: none;
+}
+
+.barline-editor-overlay[hidden] {
+  display: none;
+}
+
+.barline-marker {
+  position: absolute;
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(106, 119, 133, .34);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .84);
+  color: rgba(57, 71, 87, .58);
+  box-shadow: 0 2px 6px rgba(24, 34, 45, .10);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 21px;
+  font-weight: 750;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.barline-marker.has-special-barline {
+  border-color: rgba(35, 101, 170, .72);
+  color: #2365aa;
+  background: rgba(239, 247, 255, .92);
+}
+
+.barline-marker:focus-visible,
+.barline-choice:focus-visible {
+  outline: 3px solid #62a7ff;
+  outline-offset: 2px;
+}
+
+.barline-choice-popover {
+  position: absolute;
+  z-index: 5;
+  width: 306px;
+  min-height: 50px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid rgba(86, 101, 118, .38);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .97);
+  box-shadow: 0 8px 24px rgba(18, 30, 44, .20);
+  pointer-events: auto;
+}
+
+.barline-choice {
+  min-width: 0;
+  height: 40px;
+  padding: 0 2px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #172331;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.barline-choice.active,
+.barline-choice[aria-checked="true"] {
+  border-color: #2365aa;
+  background: #e9f3ff;
+  color: #174d86;
+  box-shadow: inset 0 0 0 1px rgba(35, 101, 170, .12);
+}
+
+/* 0.17.6.19 · Varren ja slurin suunta yhdellä painikkeella, ei flyouteja */
+.pk-selection-editor .pk-direction-control {
+  position: relative;
+}
+
+.pk-selection-editor .pk-direction-control[hidden] {
+  display: none;
+}
+
+.pk-selection-editor .pk-direction-icon {
+  display: block;
+  width: 31px;
+  height: 24px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+
+.pk-selection-editor [data-action="stem-direction"].active,
+.pk-selection-editor [data-action="slur-placement"].active {
+  border-color: #2365aa;
+  background: #2365aa;
+  color: #fff;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, .16),
+    0 0 0 2px rgba(35, 101, 170, .24);
+}
+
+.pk-selection-editor [data-action="stem-direction"].active img,
+.pk-selection-editor [data-action="slur-placement"].active img {
+  filter: brightness(0) invert(1);
+}
+
+
+/* ==========================================================
+ * 0.17.6.22 · Nuottiteline
+ * Sama valmis A4-sivu skaalataan kokonaisena näkymään.
+ * Paperin layout-mittoja ei muuteta, joten OSMD ei reflowaa.
+ * ========================================================== */
+body.pk-music-stand-mode {
+  background: #fff;
+  overflow: hidden !important;
+}
+
+body.pk-music-stand-mode .test-header,
+body.pk-music-stand-mode .keyboard-panel,
+body.pk-music-stand-mode .thumb-rail,
+body.pk-music-stand-mode .status,
+body.pk-music-stand-mode .layout-settings-panel,
+body.pk-music-stand-mode .pk-selection-editor,
+body.pk-music-stand-mode .system-layout-overlay,
+body.pk-music-stand-mode .barline-editor-overlay {
+  display: none !important;
+}
+
+body.pk-music-stand-mode .app-shell {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  min-height: 0;
+  padding: 0 !important;
+  overflow: hidden;
+  background: #fff;
+}
+
+body.pk-music-stand-mode .score-card {
+  position: fixed;
+  z-index: 200;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  background: #fff;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  scroll-padding: 0;
+}
+
+body.pk-music-stand-mode .a4-paper {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--pk-stand-paper-width) !important;
+  min-width: var(--pk-stand-paper-width) !important;
+  height: var(--pk-stand-paper-height) !important;
+  min-height: var(--pk-stand-paper-height) !important;
+  aspect-ratio: auto !important;
+  margin: 0;
+  border-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  transform-origin: 0 0;
+  transform: translate3d(var(--pk-stand-x, 0px), var(--pk-stand-y, 0px), 0)
+             scale(var(--pk-stand-scale, 1));
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Nuottitelineeseen siirrytään oikean reunan työkalusta. */
+.keyboard-tool-stand svg {
+  stroke-width: 2.1;
+}
+
+
+/* 0.17.6.33 · Tabletilla vain yksi kompakti PDF-painike. */
+.keyboard-tool-button.keyboard-tool-pdf-print {
+  width: auto;
+  min-width: 44px;
+  padding-inline: 0;
+}
+.keyboard-tool-button.keyboard-tool-pdf-print span {
+  font-size: clamp(8px, 1.25vw, 11px);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Author-CSS:n display:grid voi muuten ohittaa selaimen [hidden]-säännön. */
+.keyboard-tool-button.pk-tablet-hidden,
+.keyboard-tool-button[hidden].pk-tablet-hidden {
+  display: none !important;
+}
+
+/* 0.17.6.36 · Kappaleen tiedot voidaan avata uudelleen yläpalkin kynäpainikkeesta. */
+
+/* 0.17.6.41: Taukokoskettimisto on rauhallinen kuuden perustauon rivi.
+   Napautus = tavallinen tauko, ylös-swaippi = pisteellinen. */
+.rest-keyboard {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1px;
+  background: #9ba3ad;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.rest-keyboard[hidden] {
+  display: none;
+}
+
+.rest-key {
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  background: linear-gradient(#ffffff 82%, #e7e7e7);
+  color: #202832;
+  display: grid;
+  place-items: center;
+  padding: 6px 4px;
+  overflow: hidden;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rest-key.active,
+.rest-key.gesture-dotted {
+  background: #62a7ff;
+}
+
+.rest-key.gesture-dotted {
+  box-shadow: inset 0 8px 0 rgba(255, 255, 255, .42);
+}
+
+.rest-key-figure {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  max-width: 100%;
+  pointer-events: none;
+}
+
+/* 0.17.6.42: Taukojen grafiikka tulee suoraan käyttäjän toimittamista SVG-tiedostoista. */
+.rest-key-symbol-image {
+  display: block;
+  height: clamp(54px, 8.6vh, 86px);
+  width: auto;
+  max-width: 72%;
+  max-height: 86%;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Taukomoodissa eleohjetekstiä ei tarvita, mutta alkuperäinen
+   koskettimiston alarivin korkeus säilytetään, jotta viewport ei muuta kokoa. */
+.keyboard-panel.rest-mode .gesture-guide span {
+  visibility: hidden;
+}
+
+.keyboard-panel.rest-mode .keyboard-scroll-rail {
+  pointer-events: none;
+  opacity: .62;
+}
+
+/* Taukokoskettimisto rajataan täsmälleen pianokoskettimiston viewport-alueelle. */
+.keyboard-panel.rest-mode .keyboard-viewport {
+  position: relative;
+}
+
+.keyboard-panel.rest-mode .rest-keyboard {
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+}
