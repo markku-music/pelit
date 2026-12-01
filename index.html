@@ -2,7 +2,14 @@
 <html lang="fi">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffae24">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Pelihalli">
+    <link rel="manifest" href="./manifest.webmanifest">
     <title>Pelihalli</title>
+    <link rel="apple-touch-icon" sizes="180x180" href="./kuvakkeet/pelihalli-180.png">
 </head>
 <body>
     <h1>Pelihalli</h1>
@@ -11,5 +18,10 @@
         <li><a href="./primo/">Primo</a></li>
         <li><a href="./pikakirjoitin/">Pikakirjoitin</a></li>
     </ul>
+    <script>
+        if ("serviceWorker" in navigator && window.isSecureContext) {
+            navigator.serviceWorker.register("./pelihalli-sw.js").catch(console.warn);
+        }
+    </script>
 </body>
 </html>
