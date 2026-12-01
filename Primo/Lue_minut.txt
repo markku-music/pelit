@@ -1,0 +1,31 @@
+Primo 0.7 BASE · huilun mallisävelet e¹–g²
+
+Primo on vasta-alkajien soittopeleihin tarkoitettu säveltunnistin.
+
+Pura ZIP ennen käyttöä. Avaa index.html Macin selaimessa. Jos tiedostonäkymä ei tarjoa mikrofonia, avaa kansiossa Pääte ja aja
+
+  python3 -m http.server 8834 --bind 127.0.0.1
+
+Avaa sitten http://localhost:8834/ selaimessa. iPadissa avaa sovellus HTTPS-osoitteesta.
+
+Sovelluksessa on valmis 16 sävelen huiluprofiili. Avaa mikrofoni Tunnistus-näkymässä, odota hetki hiljaa ja soita haluamasi sävel. Sävelen kohdalla Oletus tarkoittaa mukana tulevaa mallia. Oma malli tarkoittaa selaimessa opetettua tai tiedostosta tuotua mallia. Ääni analysoidaan selaimessa.
+
+Voit opettaa oman mallin Opetus-näkymässä. Soita sävel kolmesti ja pidä puhallusten välissä noin puolen sekunnin tauko. Vie mallit tallentaa kaikkien käytössä olevien sävelten mallit yhteen JSON-tiedostoon.
+
+Opetus käy kaikki 16 säveltä puolisävelaskelittain e¹:stä g²:een. Vanha malli korvataan vasta kolmannen hyväksytyn puhalluksen jälkeen. Keskeytynyt opetus jatkuu samassa selaimessa siitä sävelestä, johon jäit. Sävelpainikkeesta voit itse vaihtaa kohtaa.
+
+Yleisvire
+Sävelnäytön oikealla oleva pystysäädin siirtää kaikkien 16 sävelen virettä sekä opetuksessa että tunnistuksessa. Vedä ylöspäin nostaaksesi virettä tai alaspäin laskeaksesi sitä. Säätöalue on ±35 senttiä virityksestä a¹ = 440 Hz, noin 431,2–449,0 Hz. Näet sekä hertsit että sentit. Valinta säilyy tässä selaimessa. Palauta 440 palauttaa perusvirityksen. Voit vaihtaa virettä kesken soiton ja käyttää aiemmin opetettuja malleja. Esimerkiksi virityksellä 442 Hz opetettu a¹ vertautuu viritystä laskettaessa vastaavasti matalampaan ääneen.
+
+Learn
+Paina yleisvireen Learn-painiketta ja soita haluamasi sävel tasaisesti noin sekunnin ajan. Voit käyttää myös kromaattista tai opettamatonta säveltä. Näet tunnistetun sävelnimen, soivan taajuuden ja eron nykyiseen yleisvireeseen. Kun sävel vakiintuu, pystysäädin siirtyy opittuun yleisvireeseen. Samalla viremittari näyttää eron uuteen vireeseen, vaikka puhallus jatkuu. Tuloksena näkyvät vanha ja uusi a¹:n vertailutaajuus. Voit palata soittoon pienen tauon jälkeen.
+
+Learn vertaa säveltä lähimpään tasavireiseen säveleen 440 Hz:n virityksessä. Se hyväksyy enintään ±35 sentin poikkeaman. Jos raja ylittyy, ruutu näyttää syyn ja mittaus jatkuu. Opittu yleisvire vaikuttaa koko koeappiin ja säilyy tässä selaimessa. Peru keskeyttää mittauksen.
+
+Vireapu
+Avaa Tunnistus. Kytke ”Vireapu” päälle. Soita pitkä a¹ ja anna vireen laskea hitaasti. ”Mitattu taajuus” ja vireviiva seuraavat huilua. ”Pelille” näyttää hyväksytyn sävelen taajuuden valitussa yleisvireessä. Kun yleisvire on 442 Hz ja soitat a¹:n 441 Hz:ssä, mittaus näyttää 441 Hz ja Vireapu antaa pelille 442 Hz. Kun kytket Vireavun pois, pelille lähtee mitattu taajuus. Vireapu käsittelee pelin ohjaustietoa. Asetus on ensimmäisellä käyttökerralla pois päältä.
+
+Uusi ääni valitaan lähimmän kromaattisen sävelen mukaan. Yli 45 sentin poikkeama tarvitsee kaksi samaan säveleen viittaavaa peräkkäistä mittausta. Täsmälleen kahden sävelen puoliväliin osuva uusi ääni odottaa suunnan selviämistä. Jo hyväksytty jatkuva sävel voi joustaa 60 senttiin. Hiljaisuus vapauttaa sävelen. Vain aktiiviset opetetut sävelet kelpaavat. Sointiosuman valinta on käytettävissä myös Vireavun kanssa.
+
+Pelikytkentä
+Tunnistus-näkymä lähettää document-oliolle savelkoe:game-input-tapahtuman. event.detail.phase on start, change, hold tai end. Hyväksytyllä äänellä event.detail.input sisältää MIDI-numeron (midi), sävelnimen (note), pelin ohjaustaajuuden (frequency), mitatun taajuuden (measuredHz), poikkeaman 440-vireen nuotista sentteinä (centsFromA440), vireavun tilan (tuningAid), valitun yleisvireen (referenceA), sävelen tavoitetaajuuden (targetHz) ja mitatun poikkeaman tästä tavoitteesta sentteinä (centsFromReference). Lopetuksessa input on null. Pelin kertaluonteinen toiminto voi kuunnella start- ja change-vaiheita.
