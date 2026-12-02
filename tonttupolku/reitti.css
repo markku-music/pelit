@@ -30,11 +30,11 @@ nav button[aria-current]{color:#2d372c;background:#ecd7a7}nav button.complete{te
 
 #mic-status{margin:0;font-size:clamp(12px,1.4cqw,18px);line-height:1.25;text-shadow:0 1px 4px #111}
 #setup{gap:clamp(4px,1cqw,16px)}
-#primo-settings{position:absolute;z-index:2;right:2%;top:2%;max-width:min(85vw,22rem);font-size:.9rem}
-#primo-settings details{background:#20352cf5;border-radius:8px;padding:.5rem .75rem}
-#primo-settings details[open]{overflow:auto;max-height:85svh}
-#primo-settings summary{cursor:pointer}
-#primo-settings label{display:flex;align-items:center;gap:.5rem;min-height:38px}
+#input-settings{position:absolute;z-index:2;right:2%;top:2%;max-width:min(85vw,22rem);font-size:.9rem}
+#input-settings details{background:#20352cf5;border-radius:8px;padding:.5rem .75rem}
+#input-settings details[open]{overflow:auto;max-height:85svh}
+#input-settings summary{cursor:pointer}
+#input-settings label{display:flex;align-items:center;gap:.5rem;min-height:38px}
 @media(orientation:landscape) and (max-height:460px){#setup{justify-content:safe center;overflow-y:auto}.choices span{min-height:32px}}
 
 .version{font-size:clamp(10px,1.25cqw,15px);opacity:.8;margin-bottom:-.35em}

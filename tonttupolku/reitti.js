@@ -9,11 +9,10 @@ const keys=Array.from(document.querySelectorAll('[data-key]'));
 const setup=document.querySelector('#setup');
 const ui={status:document.querySelector('#status'),pad:document.querySelector('#pad')};
 const micStatus=document.querySelector('#mic-status');
-const primo=new PrimoInput();
+const soitin=new SoitinInput();
 const instrumentRow=document.querySelector('#instrument-row');
-const primoSettings=document.querySelector('#primo-settings');
-const tuningAid=document.querySelector('#primo-aid'),strictColour=document.querySelector('#primo-colour');
-const colourRow=document.querySelector('#colour-row');
+const inputSettings=document.querySelector('#input-settings');
+const tuningAid=document.querySelector('#tuning-aid');
 const upperNotes={67:'G',69:'A',71:'H',72:'C',74:'D'};
 const cToGNotes={60:'C',62:'D',64:'E',65:'F',67:'G'};
 const cToGGames={3:['C','D','E'],4:['C','D','E','F'],5:['C','D','E','F','G']};
@@ -37,20 +36,18 @@ let hasReference=false,micMode='off',micError='',tuningMessage='',lastCents=null
 let activeInstrument=instruments['0'];
 try{
   const saved=Number(sessionStorage.getItem(referenceKey));
-  if(primo.validReference(saved)){primo.referenceA=saved;hasReference=true}
-  else if(primo.savedReference)hasReference=true;
+  if(soitin.validReference(saved)){soitin.referenceA=saved;hasReference=true}
 }catch{}
-tuningAid.checked=primo.tuningAid;
-strictColour.checked=primo.strict;
+tuningAid.checked=soitin.tuningAid;
 function rememberReference(){
   hasReference=true;retune.checked=false;
-  try{sessionStorage.setItem(referenceKey,String(primo.referenceA))}catch{}
+  try{sessionStorage.setItem(referenceKey,String(soitin.referenceA))}catch{}
 }
 function hzText(){
-  return primo.referenceA.toLocaleString('fi-FI',{maximumFractionDigits:1})+' Hz';
+  return soitin.referenceA.toLocaleString('fi-FI',{maximumFractionDigits:1})+' Hz';
 }
 function drawTuner(){
-  const value=primo.cents;
+  const value=soitin.cents;
   const cents=value===null?null:Math.max(-50,Math.min(50,Math.round(value)));
   if(cents===lastCents)return;
   lastCents=cents;needle.hidden=cents===null;
@@ -60,9 +57,9 @@ function drawTuner(){
   needle.style.left=(50+cents)+'%';tuner.setAttribute('aria-valuenow',String(cents));
   tuner.setAttribute('aria-valuetext',cents+' senttiä');
 }
-tuningAid.onchange=strictColour.onchange=()=>{
-  primo.tuningAid=tuningAid.checked;primo.strict=strictColour.checked;
-  primo.saveOptions();
+tuningAid.onchange=()=>{
+  soitin.tuningAid=tuningAid.checked;
+  soitin.saveOptions();
 };
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'),game=new Retki();
 let inCabin=true,started=false,resumeAt=1;
@@ -129,20 +126,19 @@ function selectedPitches(){
 function refresh(){
   const s=game.site,trip=game.trip;
   const state=[inCabin,started,game.station,game.total,s?.text,s?.phase,s?.choice,s?.pickupNote,
-    trip?.station,!!scene,failed,setup.elements.instrument.value,setup.elements.pitches.value,game.pitches.length,setup.elements.controller.value,micMode,micError,hasReference,retune.checked,tuningMessage,primo.referenceA].join('|');
+    trip?.station,!!scene,failed,setup.elements.instrument.value,setup.elements.pitches.value,game.pitches.length,setup.elements.controller.value,micMode,micError,hasReference,retune.checked,tuningMessage,soitin.referenceA].join('|');
   if(state===lastUI)return;lastUI=state;
   startButton.disabled=!scene;
   startButton.textContent=started?(selectedPitches()===game.pitches?'Jatka korjaamista':'Aloita uusi peli'):'Korjaa tonttupolku';
   const flute=setup.elements.controller.value==='flute';
   instrumentRow.hidden=tuningRow.hidden=!flute;
-  primoSettings.hidden=!flute||micMode!=='off';
-  colourRow.hidden=!instruments[setup.elements.instrument.value].fluteProfile;
+  inputSettings.hidden=!flute||micMode!=='off';
   tuner.hidden=!flute||inCabin;
   referenceA.textContent='A = '+hzText();
   const listening=inCabin&&micMode!=='off';
   setup.classList.toggle('listening',listening);
   retuneRow.hidden=!hasReference;
-  resetA.hidden=listening||!hasReference||Math.abs(primo.referenceA-440)<.001;
+  resetA.hidden=listening||!hasReference||Math.abs(soitin.referenceA-440)<.001;
   tuningProgress.hidden=micMode!=='tuning';
   micStatus.hidden=!flute;
   micStatus.textContent=micError||(micMode==='request'?'Salli mikrofonin käyttö selaimessa.':
@@ -187,24 +183,24 @@ setup.addEventListener('submit',e=>{
 });
 resetA.addEventListener('click',()=>{
   if(micMode!=='off')return;
-  primo.referenceA=440;rememberReference();micError='';refresh();
+  soitin.referenceA=440;rememberReference();micError='';refresh();
 });
 function openMicrophone(){
   activeInstrument=instruments[setup.elements.instrument.value];
-  primo.fluteProfile=!!activeInstrument.fluteProfile;
+  soitin.fluteProfile=!!activeInstrument.fluteProfile;
   micMode='request';micError='';sounds.calibrating=true;sounds.activate();sounds.mix();refresh();
-  primo.start();
+  soitin.start();
 }
-primo.onNoise=()=>{micMode='calibration';refresh()};
-primo.onReady=()=>{
+soitin.onNoise=()=>{micMode='calibration';refresh()};
+soitin.onReady=()=>{
   if(hasReference&&!retune.checked){beginPlaying();return}
   micMode='tuning';tuningProgress.value=0;
   tuningMessage='Soita mikä tahansa tasainen sävel noin sekunnin ajan.';
-  primo.learn();refresh();
+  soitin.learn();refresh();
 };
-primo.onTuning=(state,learner)=>{
+soitin.onTuning=(state,learner)=>{
   if(state==='done'){
-    primo.referenceA=learner.referenceA;rememberReference();beginPlaying();return;
+    soitin.referenceA=learner.referenceA;rememberReference();beginPlaying();return;
   }
   const name=learner.note?.label;
   const messages={
@@ -234,16 +230,16 @@ function startJourney(){
   visit(resumeAt);viewport.focus({preventScroll:true});
 }
 function stopListening(){
-  micMode='off';primo.stop();drawTuner();
+  micMode='off';soitin.stop();drawTuner();
   sounds.calibrating=false;sounds.mix();
 }
-primo.onError=message=>{
+soitin.onError=message=>{
   micError=message;
   if(!inCabin)visit(0,true);
   else stopListening();
   refresh();
 };
-primo.onNote=(phase,input)=>{
+soitin.onNote=(phase,input)=>{
   if(micMode!=='playing'||inCabin||document.hidden)return;
   if(phase==='end'){release('flute');return}
   const site=game.site;
