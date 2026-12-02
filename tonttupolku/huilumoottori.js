@@ -537,17 +537,42 @@ async function calibrate(s) {
   s.threshold = samples.length ? clamp(Math.round(median(samples) + MIC_CAL_MARGIN_DB), -70, -20) : -70;
 }
 
+// Tarkista puhalluksen alku ja loppu tuoreesta äänestä. Pitkä spektri
+// säilyttää erottelukykynsä suhisevissa ja yläsävelrikkaissa äänissä.
 function sampleHeadjoint(s, now, loud) {
+  const rate = s.ctx.sampleRate;
+  const tail = s.wave.subarray(-Math.ceil(rate * .018));
+  loud = loud && rmsDb(tail).db > s.threshold;
   if (!loud) {
+    if (s.quietSince === null) s.quietSince = now;
+    if (now - s.quietSince < 48) return null;
+    s.attackAt = null;
+    s.conflictSince = null;
     s.lastAnalysis = 0;
     if (now - s.lastLoud >= SINGLE_REARM_SILENCE_MS) s.locked = false;
-    return {accepted: false, hz: null};
+    return {accepted: false, hz: null, db:rmsDb(tail).db};
   }
+  s.quietSince = null;
+  if (s.attackAt === null) s.attackAt = now;
   s.lastLoud = now;
-  s.analyser.getFloatFrequencyData(s.spectrum);
+  if (now - s.attackAt < 26) return null;
   if (now - s.lastAnalysis < HS_ANALYSIS_INTERVAL_MS) return null;
   s.lastAnalysis = now;
+  s.analyser.getFloatFrequencyData(s.spectrum);
   const analysis = analyzeHarmonicControl(s.spectrum, s.ctx.sampleRate);
+  // Älä julkaise edellistä säveltä, kun tuore jaksollinen ääni kertoo
+  // jo toisesta sävelestä. Epävarma lyhyt ikkuna ei syrjäytä spektriä.
+  const recent = s.wave.subarray(-Math.min(2048, Math.ceil(rate * .032)));
+  const recentHz = yinHz(recent, rate, s.pitchWork);
+  const mismatch = recentHz && analysis && midiFromFrequency(recentHz) !== analysis.midi;
+  const unsettled = mismatch || (!analysis && now - s.lastInput < 120);
+  if (unsettled) {
+    if (s.conflictSince === null) s.conflictSince = now;
+    if (now - s.conflictSince < 120) {
+      s.lastAnalysis = now - HS_ANALYSIS_INTERVAL_MS + 24;
+      return null;
+    }
+  } else s.conflictSince = null;
   const model = isAcceptedOpenHeadjoint(analysis) ? 'headjoint'
     : s.models.get(analysis?.midi) ?? null;
   const accepted = model !== null;
@@ -580,7 +605,7 @@ function processFrame(s) {
     s.lastAccepted = result.accepted;
     s.displayModel = result.model;
     s.lastDisplay = now;
-    s.emit('frame', {...result, db, thresholdDb: s.threshold});
+    s.emit('frame', {db, ...result, thresholdDb: s.threshold});
   }
 }
 
@@ -595,6 +620,7 @@ class Suukappaleohjaus extends EventTarget {
   async start() {
     if (this._session) throw new Error('Mikrofoni on jo käytössä. Pysäytä kuuntelu ensin.');
     const s = {
+      quietSince:null, attackAt:null, conflictSince:null, pitchWork:{},
       measure:this._measure, models:this._models, lastModel:null, closed: false, locked: false, lastAnalysis: 0, lastLoud: 0,
       lastInput: -Infinity, lastDisplay: -Infinity
     };
