@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1a241f">
   <title>Tonttupolku</title>
-  <link rel="stylesheet" href="reitti.css?v=1.4.4">
+  <link rel="stylesheet" href="reitti.css?v=1.4.5">
   <script defer src="asetukset.js"></script>
   <script defer src="nosto.js?v=1.2.3"></script>
   <script defer src="ajoasennot.js"></script>
@@ -13,9 +13,9 @@
   <script defer src="retki.js"></script>
   <script defer src="maisema.js?v=1.2.2"></script>
   <script defer src="aanet.js"></script>
-  <script defer src="huilumoottori.js?v=1.4.4"></script>
-  <script defer src="soitin-input.js?v=1.4.4"></script>
-  <script defer src="reitti.js?v=1.4.4"></script>
+  <script defer src="huilumoottori.js?v=1.4.5"></script>
+  <script defer src="soitin-input.js?v=1.4.5"></script>
+  <script defer src="reitti.js?v=1.4.5"></script>
 </head>
 <body>
 <main>
@@ -28,7 +28,7 @@
       </details>
     </aside>
     <form id="setup">
-      <small class="version">Tonttupolku 1.4.4 · Huilumoottori</small>
+      <small class="version">Tonttupolku 1.4.5 · Huilumoottori</small>
       <h1 id="title">Tonttupolku</h1>
       <fieldset><legend>Ohjaus</legend>
         <div class="choices"><label><input type="radio" name="controller" value="flute" checked><span>Soitin</span></label>
@@ -75,8 +75,8 @@
   </section>
   <section id="play" aria-label="Tonttupolun pelimaisema" hidden>
     <div class="stage">
-      <div id="scoreboard" aria-live="off"><span id="elapsed"></span><span id="mistakes"></span></div>
-      <section id="final-score" hidden aria-label="Lopputulos" role="status"><h2>Polku korjattu!</h2><strong id="score-value"></strong><p id="score-details"></p></section>
+      <div id="scoreboard" aria-live="off"><span id="elapsed"></span></div>
+      <section id="final-score" hidden aria-label="Lopputulos" role="status"><h2>Polku korjattu!</h2><strong id="score-value"></strong></section>
       <img id="panorama" src="Tonttupolku_panoraama.webp" width="3376" height="390" alt="Kolme kivityömaata joulupukin tuvan ja lelupajan välillä." draggable="false">
       <div class="viewport" id="viewport" tabindex="0" aria-label="Vieritettävä maisema">
         <div class="world">

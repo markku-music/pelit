@@ -224,37 +224,25 @@ soitin.onTuning=(state,learner)=>{
 function beginPlaying(){
   micMode='playing';sounds.calibrating=false;sounds.mix();startJourney();
 }
-const penaltySeconds=2;
-let workMs=0, wrongNotes=0;
-const elapsedLabel=document.querySelector('#elapsed'), wrongLabel=document.querySelector('#mistakes');
+let workMs=0;
+const elapsedLabel=document.querySelector('#elapsed');
 const finalScore=document.querySelector('#final-score');
 function timeLabel(ms){
   const tenths=Math.round(ms/100);
   return Math.floor(tenths/600)+':'+String(Math.floor(tenths/10)%60).padStart(2,'0')+','+tenths%10;
 }
 function renderScore(){
-  const time='Työaika '+timeLabel(workMs), errors='Virheitä '+wrongNotes;
+  const time='Työaika '+timeLabel(workMs);
   if(elapsedLabel.textContent!==time)elapsedLabel.textContent=time;
-  if(wrongLabel.textContent!==errors)wrongLabel.textContent=errors;
   if(game.total===game.goal && finalScore.hidden){
-    document.querySelector('#score-value').textContent='Tulos '+timeLabel(workMs+wrongNotes*penaltySeconds*1000);
-    document.querySelector('#score-details').textContent=time+' + '+wrongNotes+' × '+penaltySeconds+' s';
+    document.querySelector('#score-value').textContent='Tulos '+timeLabel(workMs);
     finalScore.hidden=false;
-  }
-}
-function scoreNote(note){
-  const site=game.site;
-  if(!site||site.complete||document.hidden)return;
-  if(site.phase==='idle' ? note!==site.pickupNote :
-      site.held && (site.choice ? site.requireSustain && note!==site.choice : site.slots[note]!==false)){
-    wrongNotes++;
-    renderScore();
   }
 }
 function startJourney(){
   const pitches=selectedPitches(),hard=setup.elements.difficulty.value==='hard';
   sounds.activate();
-  if(!started||pitches!==game.pitches){workMs=0;wrongNotes=0;finalScore.hidden=true;game.reset(pitches,hard);renderScore();scene.tonde.reset();resumeAt=1}
+  if(!started||pitches!==game.pitches){workMs=0;finalScore.hidden=true;game.reset(pitches,hard);renderScore();scene.tonde.reset();resumeAt=1}
   game.requireSustain=hard;for(const site of game.sites)site.requireSustain=hard;
   started=true;inCabin=false;cabin.hidden=true;play.hidden=false;lastPaint='';scene.resize();
   visit(resumeAt);viewport.focus({preventScroll:true});
@@ -280,7 +268,6 @@ soitin.onNote=(phase,input)=>{
     return;
   }
   const note=activeInstrument.notes[input.midi-activeInstrument.offset];
-  scoreNote(note);
   if(waiting){
     if(site.slots[note]===false){
       choose(note);
@@ -328,7 +315,6 @@ for(const b of keys){
   const note=b.dataset.key;
   b.addEventListener('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0)return;
-    scoreNote(note);
     if(note!==game.site?.pickupNote)return;
     document.body.dataset.mode='pointer';
     if(!take('pointer',note))return;
@@ -336,7 +322,6 @@ for(const b of keys){
   });
   b.addEventListener('click',e=>{
     if(e.detail!==0)return;
-    scoreNote(note);
     if(source==='assist'){
       if(game.requireSustain){if(note===heldKey)release('assist');return}
       if(note!==heldKey)choose(note);
@@ -369,7 +354,6 @@ document.addEventListener('keydown',e=>{
   if(setup.elements.controller.value==='manual'&&game.pitches.includes(k)){
     if(!game.site||game.site.complete)return;
     e.preventDefault();if(e.repeat)return;document.body.dataset.mode='keys';
-    scoreNote(k);
     if(source==='keys'){
       if(k!==heldKey){
         if(game.requireSustain&&game.site.choice)release('keys');
