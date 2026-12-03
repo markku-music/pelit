@@ -61,3 +61,8 @@ nav button[aria-current]{color:#2d372c;background:#ecd7a7}nav button.complete{te
 #setup.listening .launch{order:3}
 
 #tuner-needle{transition:left 80ms linear}
+
+.stage #scoreboard,.stage #final-score{position:absolute;z-index:3;pointer-events:none;color:#fff4d8;background:#18392feb;border-radius:8px;font-variant-numeric:tabular-nums}
+#scoreboard{right:1%;top:2%;padding:.3em .6em;display:grid;font-size:clamp(10px,1.5vw,16px)}
+#final-score{left:50%;top:49%;transform:translate(-50%,-50%);width:max-content;max-width:90%;padding:1em 1.4em;text-align:center}
+#final-score h2,#final-score p{margin:.25em 0}#final-score strong{font-size:1.55em}
