@@ -48,6 +48,7 @@ h2{font-size:1.1rem;margin:0}p{margin:.5em 0}
 </div>
 <ol id="steps" class="steps" aria-label="Puhallukset"><li id="s0">1 · Vire</li><li id="s1">2 · Vire</li><li id="s2">3 · Vire</li><li id="s3">4 · Näyte</li></ol>
 <p id="status" role="status">Ole mikrofonin avautuessa hetki soittamatta pohjakohinan mittausta varten.</p>
+<label><input type="checkbox" id="legato-aid"> Legatoapu</label>
 <div class="buttons"><button type="button" id="take">Aloita näytteenotto</button><button type="button" id="listen" class="secondary">Tunnista ääniä</button><button type="button" id="stop" hidden>Pysäytä</button></div>
 <section class="model" id="model"><h2>Sävelmallit</h2><p id="collection">Avoin suukappale on heti käytettävissä.</p>
 <div class="buttons"><button id="export" type="button" class="secondary" hidden>Lataa mallit</button><button id="pupil" type="button" class="secondary" hidden>Lataa oppilaan versio</button>
@@ -123,6 +124,7 @@ h2{font-size:1.1rem;margin:0}p{margin:.5em 0}
   }
   function controls() {
     const busy=!!controller;
+    byId("legato-aid").disabled=busy;
     el.take.hidden=pupil||busy;el.listen.hidden=busy;el.stop.hidden=!busy;
     el.take.disabled=el.listen.disabled=importing;
     el.notePicker.disabled=el.import.disabled=busy||importing;
@@ -201,7 +203,7 @@ h2{font-size:1.1rem;margin:0}p{margin:.5em 0}
     if(controller||importing)return;
     phase=kind;
     round=kind==='take'?new NoteSampleSession(selected):null;
-    const own=new Suukappaleohjaus({measure:round?capture:null,profiles:orderedModels()});
+    const own=new Suukappaleohjaus({measure:round?capture:null,profiles:orderedModels(),legatoAid:byId("legato-aid").checked});
     controller=own;
     controls();el.steps.hidden=el.meter.hidden=kind==='listen';tune(null);
     if(round)stepView(0);
@@ -237,6 +239,7 @@ h2{font-size:1.1rem;margin:0}p{margin:.5em 0}
   el.pupil.addEventListener('click',()=>{
     if(!models.size)return;
     const doc=htmlTemplate.cloneNode(true);doc.dataset.use='pupil';
+    doc.querySelector('#legato-aid').toggleAttribute('checked',byId('legato-aid').checked);
     doc.querySelector('#preset').textContent=JSON.stringify(bundle());
     const script=doc.querySelector('#huilumoottori');
     script.removeAttribute('src');

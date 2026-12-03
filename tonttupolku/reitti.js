@@ -38,6 +38,9 @@ try{
   const saved=Number(sessionStorage.getItem(referenceKey));
   if(soitin.validReference(saved)){soitin.referenceA=saved;hasReference=true}
 }catch{}
+const legatoAid=document.querySelector('#legato-aid');
+legatoAid.checked=soitin.legatoAid;
+legatoAid.onchange=()=>{soitin.legatoAid=legatoAid.checked;soitin.saveOptions()};
 tuningAid.checked=soitin.tuningAid;
 function rememberReference(){
   hasReference=true;retune.checked=false;

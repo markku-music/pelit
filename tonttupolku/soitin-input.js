@@ -57,17 +57,20 @@ class SoitinInput {
     this.cents = this.midi = null;
     this.controller = null;
     this.tuningAid = false;
+    this.legatoAid = true;
     this.models = new Map(Huilumoottori.getDefaultProfiles().map(p => [p.note, p.midi]));
     this.trained = new Set(this.models.values());
     try {
       const current = localStorage.getItem('tonttupolku.huilumoottori.v1');
       const previous = current ?? localStorage.getItem('tonttupolku.primo.v1');
-      this.tuningAid = JSON.parse(previous)?.tuningAid === true;
+      const saved = JSON.parse(previous);
+      this.tuningAid = saved?.tuningAid === true;
+      this.legatoAid = saved?.legatoAid !== false;
     } catch {}
   }
   saveOptions() {
     try {
-      localStorage.setItem('tonttupolku.huilumoottori.v1', JSON.stringify({tuningAid: this.tuningAid}));
+      localStorage.setItem('tonttupolku.huilumoottori.v1', JSON.stringify({tuningAid: this.tuningAid, legatoAid: this.legatoAid}));
     } catch {}
   }
   validReference(hz) {
@@ -84,7 +87,7 @@ class SoitinInput {
   }
   async start() {
     this.stop();
-    const controller = new Huilumoottori.Suukappaleohjaus();
+    const controller = new Huilumoottori.Suukappaleohjaus({legatoAid:this.legatoAid});
     this.controller = controller;
     let listening = false;
     controller.addEventListener('state', ({detail}) => {

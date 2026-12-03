@@ -539,13 +539,40 @@ async function calibrate(s) {
 
 // Tarkista puhalluksen alku ja loppu tuoreesta äänestä. Pitkä spektri
 // säilyttää erottelukykynsä suhisevissa ja yläsävelrikkaissa äänissä.
+// Yksi määräaika koko vaihdolle. Vain ehdokassävelen oma vakausaika
+// alkaa alusta, jos sormituksen aikana tulee toinen ehdokas.
+class LegatoTransition {
+  constructor() {
+    this.active = null;
+    this.since = null;
+    this.candidate = null;
+    this.candidateAt = 0;
+  }
+  filter(frame, now) {
+    const key = frame.model ?? (frame.hz ? midiFromFrequency(frame.hz) : null);
+    if (this.active !== null && key !== this.active) {
+      if (this.since === null) this.since = now;
+      if (key !== this.candidate) {
+        this.candidate = key;
+        this.candidateAt = now;
+      }
+      const stable = key !== null && now - this.candidateAt >= 55;
+      if (!stable && now - this.since < 150) return null;
+    }
+    this.active = key;
+    this.since = null;
+    this.candidate = null;
+    return frame;
+  }
+}
+
 function sampleHeadjoint(s, now, loud) {
   const rate = s.ctx.sampleRate;
   const tail = s.wave.subarray(-Math.ceil(rate * .018));
   loud = loud && rmsDb(tail).db > s.threshold;
   if (!loud) {
     if (s.quietSince === null) s.quietSince = now;
-    if (now - s.quietSince < 48) return null;
+    if (now - s.quietSince < 48 && s.legato?.active == null) return null;
     s.attackAt = null;
     s.conflictSince = null;
     s.lastAnalysis = 0;
@@ -570,23 +597,28 @@ function sampleHeadjoint(s, now, loud) {
     if (s.conflictSince === null) s.conflictSince = now;
     if (now - s.conflictSince < 120) {
       s.lastAnalysis = now - HS_ANALYSIS_INTERVAL_MS + 24;
+      if (s.legato?.active != null) return {accepted:false, hz:null};
       return null;
     }
   } else s.conflictSince = null;
   const model = isAcceptedOpenHeadjoint(analysis) ? 'headjoint'
     : s.models.get(analysis?.midi) ?? null;
   const accepted = model !== null;
+  return {accepted, model, hz: analysis?.hz ?? null};
+}
+
+function publishNote(s, now, result) {
+  const {accepted, model, hz} = result;
   if (accepted) {
     s.lastInput = now;
     if (!s.locked || s.lastModel !== model) {
       s.locked = true;
       s.lastModel = model;
-      s.emit('command', {action: 'TOGGLE', model, hz: analysis.hz});
+      s.emit('command', {action: 'TOGGLE', model, hz});
     }
   } else if (now - s.lastInput >= SINGLE_REARM_SILENCE_MS) {
     s.locked = false;
   }
-  return {accepted, model, hz: analysis?.hz ?? null};
 }
 
 function processFrame(s) {
@@ -600,7 +632,14 @@ function processFrame(s) {
     s.measure({now, loud, wave:s.wave, spectrum:s.spectrum, sampleRate:s.ctx.sampleRate});
     return;
   }
-  const result = sampleHeadjoint(s, now, loud);
+  const raw = sampleHeadjoint(s, now, loud);
+  if (!raw) return;
+  const result = s.legato ? s.legato.filter(raw, now) : raw;
+  if (!result) {
+    s.lastAnalysis = Math.min(s.lastAnalysis, now - HS_ANALYSIS_INTERVAL_MS + 24);
+    return;
+  }
+  if (result.hz != null || result.model !== undefined) publishNote(s, now, result);
   if (result && (s.lastAccepted !== result.accepted || s.displayModel !== result.model || now - s.lastDisplay >= HS_ANALYSIS_INTERVAL_MS)) {
     s.lastAccepted = result.accepted;
     s.displayModel = result.model;
@@ -610,9 +649,10 @@ function processFrame(s) {
 }
 
 class Suukappaleohjaus extends EventTarget {
-  constructor({measure = null, profiles = getDefaultProfiles()} = {}) {
+  constructor({measure = null, profiles = getDefaultProfiles(), legatoAid = false} = {}) {
     super();
     this._measure = measure;
+    this._legatoAid = legatoAid;
     this._models = new Map(profiles.map(p => [midiFromFrequency(p.f0Hz), p.note]));
     this._session = null;
   }
@@ -620,6 +660,7 @@ class Suukappaleohjaus extends EventTarget {
   async start() {
     if (this._session) throw new Error('Mikrofoni on jo käytössä. Pysäytä kuuntelu ensin.');
     const s = {
+      legato:this._legatoAid ? new LegatoTransition() : null,
       quietSince:null, attackAt:null, conflictSince:null, pitchWork:{},
       measure:this._measure, models:this._models, lastModel:null, closed: false, locked: false, lastAnalysis: 0, lastLoud: 0,
       lastInput: -Infinity, lastDisplay: -Infinity
