@@ -244,20 +244,24 @@ soitin.onError=message=>{
 };
 soitin.onNote=(phase,input)=>{
   if(micMode!=='playing'||inCabin||document.hidden)return;
-  if(phase==='end'){release('flute');return}
   const site=game.site;
   if(!site||phase==='hold')return;
-  const note=activeInstrument.notes[input.midi-activeInstrument.offset];
-  if(phase==='start'){
-    release('flute');
-    if(note===site.pickupNote)take('flute',note);
+  // Nostosävel lukitsee laatan nosturiin, kunnes vapaa kolo valitaan.
+  const waiting=source==='flute'&&site.held&&!site.choice;
+  if(phase==='end'){
+    if(!waiting)release('flute');
     return;
   }
-  if(source!=='flute')return;
-  if(!site.choice&&site.slots[note]===false){
-    choose(note);
-    if(!site.requireSustain)release('flute');
-  }else release('flute');
+  const note=activeInstrument.notes[input.midi-activeInstrument.offset];
+  if(waiting){
+    if(site.slots[note]===false){
+      choose(note);
+      if(!site.requireSustain)release('flute');
+    }
+    return;
+  }
+  if(source==='flute')release('flute');
+  if(note===site.pickupNote)take('flute',note);
 };
 stops.forEach((b,i)=>b.addEventListener('click',()=>visit(i)));
 function take(method,note){
